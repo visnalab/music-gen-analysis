@@ -25,6 +25,7 @@ def load_process_bulk_audio(paths, sr=16000):
 
 def process_bulk_music_gen(waveforms, processor=AutoProcessor.from_pretrained("facebook/musicgen-small")):
     # Preprocess the audio and an optional text query to guide the cross-attention analysis
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     inputs = {}
     for path, item in waveforms.items():
         wf, sr = item
@@ -33,7 +34,7 @@ def process_bulk_music_gen(waveforms, processor=AutoProcessor.from_pretrained("f
             sampling_rate=sr,
             text=[""],  # Optional text to analyze cross-attention alignments
             return_tensors="pt"
-        )
+        ).to(device)
         inputs[path] = input
     return inputs
 
@@ -56,6 +57,8 @@ def load_music_gen_model():
         attn_implementation="eager"
     )
     model.eval()
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model.to(device)
     return model, processor
 
 def shuffle_pos_embed_hook(module, input, output, chunk_size=1):
